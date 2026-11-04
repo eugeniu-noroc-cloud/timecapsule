@@ -80,10 +80,10 @@ $navLink = function (string $key, string $href, string $label) use ($nav): strin
 </main>
 
 <footer class="site-footer">
-  <p>Автор: Eugeniu Noroc, IA2404 · LR3</p>
+  <p>Автор: Eugeniu Noroc, IA2404 · LR4</p>
   <div class="container">
     <?php /* Shows which machine answered, which database host it uses and where files are stored. */ ?>
-    Served by <code><?= e(gethostname()) ?></code> · DB: <code><?= e(config('DB_HOST', 'localhost')) ?></code> · Files: <code>local disk (<?= e(config('UPLOAD_DIR', 'storage/uploads')) ?>)</code>
+    Served by <code><?= e(gethostname()) ?></code> · DB: <code><?= e(config('DB_HOST', 'localhost')) ?></code> · Files: <code>S3 <?= e(config('S3_BUCKET', '-')) ?>/uploads/</code>
   </div>
 </footer>
 
