@@ -38,7 +38,7 @@ AWS Step Functions решает эту задачу оркестрации: пр
 
 ```mermaid
 flowchart LR
-    C["Клиент<br/>(консоль, AWS CLI,<br/>API Gateway, EventBridge)"] -- "StartExecution" --> V
+    C["Клиент<br/>(консоль, AWS CLI,<br/>API Gateway, EventBridge)"] -- "StartExecution" --> SF
     R["IAM-роль<br/>ind-order-workflow-role"] -. "права на вызовы" .-> SF
     subgraph SF ["AWS Step Functions · ind-order-workflow"]
         direction TB
