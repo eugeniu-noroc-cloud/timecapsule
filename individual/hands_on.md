@@ -21,7 +21,7 @@ flowchart LR
 
 Все ресурсы называются с префиксом `ind-` и получают теги `Project=timecapsule`, `Owner=<ваш nickname>`, `Lab=individual`.
 
-**Стоимость:** Standard workflow — $0,025 за 1 000 переходов между состояниями, первые 4 000 переходов в месяц бесплатны. Одно выполнение этого процесса — 4–6 переходов, вся практика укладывается в бесплатный уровень. DynamoDB On-demand и почта SNS при таком числе запросов стоят доли цента. Почасовых ресурсов нет.
+**Стоимость:** Standard workflow — $0,025 за 1 000 переходов между состояниями, первые 4 000 переходов в месяц бесплатны. Одно выполнение этого процесса — 6–7 переходов, вся практика укладывается в бесплатный уровень. DynamoDB On-demand и почта SNS при таком числе запросов стоят доли цента. Почасовых ресурсов нет.
 
 ## Шаг 1. Таблица заказов
 
@@ -209,6 +209,7 @@ aws stepfunctions start-execution --state-machine-arn $SFN \
 - Выполнение `o-2`: путь проходит через `NotifyManager`, на почту приходит письмо *Large order o-2 for 250 EUR*.
 - **DynamoDB → ind-orders → Explore table items**: в таблице заказы `o-1` и `o-2`.
 - На вкладке **Events** выполнения видны вход и выход каждого состояния.
+- Список **Executions** в консоли не обновляется сам: после запуска из CLI нажмите кнопку обновления.
 
 ## Что будет, если…
 
@@ -226,7 +227,7 @@ aws stepfunctions start-execution --state-machine-arn $SFN \
 {"orderId": "o-4", "email": "buyer@example.com", "total": 20}
 ```
 
-Ожидаемо: `SaveOrder` получает от DynamoDB `AccessDeniedException`, эта ошибка не входит в `Retry`, поэтому `Catch` сразу переводит выполнение в `NotifyFailure`: на почту приходит письмо *Order o-4 was not saved*, выполнение завершается `OrderFailed`. Верните блок `SaveOrders` в политику и повторите запуск `o-4` — он пройдёт успешно.
+Ожидаемо: `SaveOrder` получает от DynamoDB ошибку `DynamoDB.AmazonDynamoDBException` с кодом `AccessDeniedException` (в поле `Cause`: «...is not authorized to perform: dynamodb:PutItem»). Эта ошибка не входит в `Retry`, поэтому `Catch` сразу переводит выполнение в `NotifyFailure`: на почту приходит письмо *Order o-4 was not saved: DynamoDB.AmazonDynamoDBException*, выполнение завершается `OrderFailed`. Верните блок `SaveOrders` в политику, подождите полминуты и запустите тот же заказ ещё раз (в CLI — с другим именем выполнения, например `--name o-4-retry`, потому что имя выполнения должно быть уникальным) — он пройдёт успешно.
 
 ## Удаление ресурсов
 
